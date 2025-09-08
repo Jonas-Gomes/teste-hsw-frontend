@@ -1,9 +1,8 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import DataTable from "./components/DataTable";
 import { addUsers, truncateUsers } from "./services/api";
 import Spinner from "./components/Spinner";
 
-// Define the interface for users
 interface User {
   name: string;
   email: string;
@@ -14,17 +13,21 @@ function App() {
   const [users, setUsers] = useState<User[]>([]);
   const [loading, setLoading] = useState(false);
 
-  // Load users on component mount
   const handleExecute = async () => {
   setLoading(true);
   try {
     const result = await addUsers();
 
-    setUsers((prevUsers) => [...prevUsers, ...result.results.map((r:any) => ({
-      nome: r.user,
-      email: r.email,
-      telefone: r.phone
-    }))]);
+    setUsers((prevUsers) => [
+  ...prevUsers,
+  ...(Array.isArray(result.results)
+    ? result.results.map((r: any) => ({
+        nome: r.user,
+        email: r.email,
+        telefone: r.phone,
+      }))
+    : [])
+]);
   } catch (error) {
     console.error("Error adding users:", error);
     alert("API execution failed");
