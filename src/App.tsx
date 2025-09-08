@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import DataTable from "./components/DataTable";
-import { addUsers, truncateUsers, listUsers } from "./services/api";
+import { addUsers, truncateUsers } from "./services/api";
 import Spinner from "./components/Spinner";
 
 // Define the interface for users
@@ -15,37 +15,23 @@ function App() {
   const [loading, setLoading] = useState(false);
 
   // Load users on component mount
-  useEffect(() => {
-    const fetchUsers = async () => {
-      setLoading(true);
-      try {
-        const data = await listUsers();
-        setUsers(data);
-      } catch (error) {
-        console.error("Error listing users:", error);
-      } finally {
-        setLoading(false);
-      }
-    };
-    fetchUsers();
-  }, []);
-
   const handleExecute = async () => {
-    setLoading(true);
-    try {
-      // Execute addUsers (internTest)
-      await addUsers();
+  setLoading(true);
+  try {
+    const result = await addUsers();
 
-      // Reload the updated list from the backend
-      const updatedUsers = await listUsers();
-      setUsers(updatedUsers);
-    } catch (error) {
-      console.error("Error adding users:", error);
-      alert("API execution failed");
-    } finally {
-      setLoading(false);
-    }
-  };
+    setUsers((prevUsers) => [...prevUsers, ...result.results.map((r:any) => ({
+      nome: r.user,
+      email: r.email,
+      telefone: r.phone
+    }))]);
+  } catch (error) {
+    console.error("Error adding users:", error);
+    alert("API execution failed");
+  } finally {
+    setLoading(false);
+  }
+};
 
   const handleClear = async () => {
     setLoading(true);

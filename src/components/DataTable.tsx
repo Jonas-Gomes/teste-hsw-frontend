@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState } from "react";
 
 interface User {
   name: string;
@@ -11,13 +11,31 @@ interface DataTableProps {
 }
 
 const DataTable: React.FC<DataTableProps> = ({ users }) => {
+  const [currentPage, setCurrentPage] = useState(1);
+  const itemsPerPage = 10;
+
   if (!Array.isArray(users) || users.length === 0) {
     return <p className="text-gray-500 text-center mt-4">No data available.</p>;
   }
 
+  // Função para formatar telefone
+  const formatPhone = (phone: string) => {
+    const cleaned = ("" + phone).replace(/\D/g, ""); // remove qualquer coisa que não seja número
+    const match = cleaned.match(/^(\d{3})(\d{3})(\d{4})$/);
+    if (match) {
+      return `(${match[1]}) ${match[2]} ${match[3]}`;
+    }
+    return phone; // retorna original se não bater
+  };
+
+  // Paginação
+  const totalPages = Math.ceil(users.length / itemsPerPage);
+  const startIndex = (currentPage - 1) * itemsPerPage;
+  const paginatedUsers = users.slice(startIndex, startIndex + itemsPerPage);
+
   return (
     <div className="overflow-x-auto shadow rounded mt-4">
-      <table className="min-w-full bg-gray-700  border-gray-200">
+      <table className="min-w-full bg-gray-700 border-gray-200">
         <thead className="bg-gray-500">
           <tr>
             {Object.keys(users[0]).map((key) => (
@@ -31,20 +49,41 @@ const DataTable: React.FC<DataTableProps> = ({ users }) => {
           </tr>
         </thead>
         <tbody>
-          {users.map((user, index) => (
+          {paginatedUsers.map((user, index) => (
             <tr key={index}>
-              {Object.values(user).map((value, i) => (
+              {Object.entries(user).map(([key, value], i) => (
                 <td
                   key={i}
                   className="px-4 py-2 text-sm text-white border-a"
                 >
-                  {value}
+                  {key === "phone" ? formatPhone(value as string) : value}
                 </td>
               ))}
             </tr>
           ))}
         </tbody>
       </table>
+
+      {/* Paginação */}
+      <div className="flex justify-center mt-4 gap-2">
+        <button
+          disabled={currentPage === 1}
+          onClick={() => setCurrentPage((p) => p - 1)}
+          className="px-3 py-1 bg-gray-500 text-white rounded disabled:opacity-50"
+        >
+          Prev
+        </button>
+        <span className="px-3 py-1 bg-gray-600 text-white rounded">
+          Page {currentPage} / {totalPages}
+        </span>
+        <button
+          disabled={currentPage === totalPages}
+          onClick={() => setCurrentPage((p) => p + 1)}
+          className="px-3 py-1 bg-gray-500 text-white rounded disabled:opacity-50"
+        >
+          Next
+        </button>
+      </div>
     </div>
   );
 };
